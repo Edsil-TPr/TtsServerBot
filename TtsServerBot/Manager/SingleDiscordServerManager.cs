@@ -1,7 +1,7 @@
-using TtsServerBot.Data.Steam;
-using TtsServerBot.Database.DbModels;
+using TtsWatcherDiscordBot.Data.Steam;
+using TtsWatcherDiscordBot.Database.DbModels;
 
-namespace TtsServerBot.Manager;
+namespace TtsWatcherDiscordBot.Manager;
 
 public class SingleDiscordServerManager
 {

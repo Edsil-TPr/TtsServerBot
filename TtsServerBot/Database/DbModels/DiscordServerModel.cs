@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace TtsServerBot.Database.DbModels;
+namespace TtsWatcherDiscordBot.Database.DbModels;
 
 [Table("DiscordServer")]
 public class DiscordServerModel

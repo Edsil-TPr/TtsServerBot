@@ -24,14 +24,15 @@
 		<Content Include="Program.cs">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
-		<Content Include="Lib\steam_api64.dll">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<TargetPath>steam_api64.dll</TargetPath>
-		</Content>
 	</ItemGroup>
 
 	<ItemGroup>
 	  <Folder Include="Data\General\" />
+	  <Folder Include="Lib\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\SteamWatcher\SteamWatcher.csproj" />
 	</ItemGroup>
 
 </Project>

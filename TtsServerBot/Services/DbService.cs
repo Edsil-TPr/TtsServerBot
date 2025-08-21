@@ -1,8 +1,8 @@
-using TtsServerBot.Database;
-using TtsServerBot.Database.DbModels;
-using TtsServerBot.Services.Interfaces;
+using TtsWatcherDiscordBot.Database;
+using TtsWatcherDiscordBot.Database.DbModels;
+using TtsWatcherDiscordBot.Services.Interfaces;
 
-namespace TtsServerBot.Services;
+namespace TtsWatcherDiscordBot.Services;
 
 public class DbService
 {

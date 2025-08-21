@@ -1,4 +1,4 @@
-namespace TtsServerBot.Database.DbModels.Settings;
+namespace TtsWatcherDiscordBot.Database.DbModels.Settings;
 
 public class BotAdminSettingModel
 {

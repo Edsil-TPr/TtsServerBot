@@ -1,0 +1,70 @@
+using Microsoft.Extensions.Logging;
+using SteamWatcher.SteamData;
+using Steamworks;
+using Steamworks.Data;
+
+namespace SteamWatcher.Services;
+
+public class SteamService : IDisposable
+{
+    private readonly ILogger<SteamService> _logger;
+    private bool _skippedServers = false;
+    
+    public SteamService(ILogger<SteamService> logger)
+    {
+        if(SteamClient.IsValid)
+            throw new Exception("Steam service is already running.");
+        
+        _logger = logger;
+    }
+    
+    internal void Initialize()
+    {
+        SteamClient.Init(286160, true);
+        _logger.LogInformation("Steam service initialized.");
+    }
+
+    public async Task<List<TtsSteamLobbyData>> RequestMatchMakingLobbiesAsync()
+    {
+        var steamLst = new List<Lobby>();
+        //The steam api only returns 50 
+        if (_skippedServers)
+        {
+            _logger.LogInformation("Running Steam API calls slowly.");
+            //Steam API calls with an extra filter, to half the amount of servers queried at once.
+            //TableTopSimulator is searching every single 
+            steamLst.AddRange(await SteamMatchmaking.LobbyList
+                .WithKeyValue("passworded", "False")
+                .WithHigher("lobbypage", 29)
+                .FilterDistanceWorldwide()
+                .RequestAsync());
+            //Waiting 10 seconds here is not necessary since we are running a steamclient and not server.
+            await Task.Delay(10000);
+            steamLst.AddRange(await SteamMatchmaking.LobbyList
+                .WithKeyValue("passworded", "False")
+                .WithLower("lobbypage", 30)
+                .FilterDistanceWorldwide()
+                .RequestAsync());
+        }
+        else
+            steamLst.AddRange(await SteamMatchmaking.LobbyList
+                .WithKeyValue("passworded", "False")
+                .FilterDistanceWorldwide()
+                .RequestAsync());
+
+        _skippedServers = steamLst.Count > 45;
+        
+        var lst = new List<TtsSteamLobbyData>();
+        foreach (var steamLobby in steamLst)
+        {
+            lst.Add((TtsSteamLobbyData)steamLobby);
+        }
+
+        return lst;
+    }
+    
+    public void Dispose()
+    {
+        SteamClient.Shutdown();
+    }
+}

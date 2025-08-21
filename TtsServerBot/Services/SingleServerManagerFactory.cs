@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
-using TtsServerBot.Database.DbModels;
-using TtsServerBot.Manager;
+using TtsWatcherDiscordBot.Database.DbModels;
+using TtsWatcherDiscordBot.Manager;
 
-namespace TtsServerBot.Services;
+namespace TtsWatcherDiscordBot.Services;
 
 public class SingleServerManagerFactory
 {

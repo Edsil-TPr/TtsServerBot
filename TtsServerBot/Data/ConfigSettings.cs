@@ -1,4 +1,4 @@
-namespace TtsServerBot.Data;
+namespace TtsWatcherDiscordBot.Data;
 
 public class ConfigSettings
 {

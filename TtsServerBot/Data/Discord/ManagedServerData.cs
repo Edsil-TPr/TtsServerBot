@@ -1,4 +1,4 @@
-namespace TtsServerBot.Data.Discord;
+namespace TtsWatcherDiscordBot.Data.Discord;
 
 public class ManagedServerData
 {

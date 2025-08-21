@@ -1,4 +1,4 @@
-namespace TtsServerBot.Services.Interfaces;
+namespace TtsWatcherDiscordBot.Services.Interfaces;
 
 public interface IInitializable
 {

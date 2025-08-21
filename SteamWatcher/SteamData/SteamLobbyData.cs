@@ -1,7 +1,7 @@
 using Steamworks;
 using Steamworks.Data;
 
-namespace TtsServerBot.Data.Steam;
+namespace SteamWatcher.SteamData;
 
 /// <summary>
 /// Wrapper Data object around a Steam Matchmaking Lobby from TableTop Simulator.

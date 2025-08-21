@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using TtsServerBot.Services.Discord;
+using TtsWatcherDiscordBot.Services.Discord;
 
-namespace TtsServerBot.Database.DbModels;
+namespace TtsWatcherDiscordBot.Database.DbModels;
 
 [Table("BotUser")]
 public class BotUserModel

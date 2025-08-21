@@ -2,14 +2,15 @@ using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using TtsServerBot.Data;
+using TtsWatcherDiscordBot.Data;
+using TtsWatcherDiscordBot.Services.Discord;
 
-namespace TtsServerBot.Manager;
+namespace TtsWatcherDiscordBot.Manager;
 
 public class DiscordManager
 {
     private readonly ILogger<DiscordManager> _logger;
-    private readonly DiscordSocketClient _client; 
+    private readonly DiscordSocketClient _client;
 
     public DiscordManager(ILogger<DiscordManager> logger, DiscordSocketClient client)
     {
@@ -22,6 +23,9 @@ public class DiscordManager
     {
         await _client.LoginAsync(TokenType.Bot, discordToken);
         await _client.StartAsync();
+
+        
+        _logger.LogInformation("Connected to discord");
     }
 
     private Task ClientOnUserCommandExecuted(SocketUserCommand arg)

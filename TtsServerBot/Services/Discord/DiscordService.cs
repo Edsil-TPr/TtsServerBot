@@ -1,8 +1,8 @@
 using Discord.WebSocket;
 using Microsoft.Extensions.Options;
-using TtsServerBot.Data;
+using TtsWatcherDiscordBot.Data;
 
-namespace TtsServerBot.Services.Discord;
+namespace TtsWatcherDiscordBot.Services.Discord;
 
 public class DiscordService
 {
