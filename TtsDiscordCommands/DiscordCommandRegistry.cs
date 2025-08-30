@@ -1,30 +1,24 @@
 ﻿using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using TtsDiscordCommands.Commands.Base;
+using TtsDiscordCommands.Commands.SlashCommands;
+using TtsDiscordCommands.Manager;
 
 namespace TtsDiscordCommands
 {
-    public class DiscordCommandRegistry
+    public static class DiscordCommandRegistry
     {
-        private readonly DiscordSocketClient _client;
-        private readonly ServiceProvider _provider;
-
-        public DiscordCommandRegistry(DiscordSocketClient client, ServiceProvider provider)
+        public static void RegisterCommands(ServiceCollection serviceCollection)
         {
-            _client = client;
-            _provider = provider;
-            _client.Ready += ClientOnReady;
+            serviceCollection.AddSingleton<DiscordCommandManager>();
+
+            serviceCollection.RegisterDiscordCommand<SetUserPermissionCmd>();
         }
 
-        private async Task ClientOnReady()
+        private static void RegisterDiscordCommand<TCommand>(this ServiceCollection serviceCollection) 
+            where TCommand : class, IBaseCommand
         {
-            foreach (var command in _provider.GetServices<IBaseCommand>())
-            {
-                await command.Register(_client);
-            }
-            
+            serviceCollection.AddTransient<IBaseCommand, TCommand>();
         }
-
-       
     }
 }

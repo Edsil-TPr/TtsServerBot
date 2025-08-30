@@ -33,6 +33,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\SteamWatcher\SteamWatcher.csproj" />
+	  <ProjectReference Include="..\TtsDiscordCommands\TtsDiscordCommands.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -2,15 +2,13 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TtsWatcherDiscordBot.Data;
-using TtsWatcherDiscordBot.Services;
 using TtsWatcherDiscordBot.Services.Discord;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SteamWatcher;
 using SteamWatcher.SteamData;
-using TtsWatcherDiscordBot.Database;
+using TtsDatabase;
+using TtsDiscordCommands;
 using TtsWatcherDiscordBot.Manager;
 
 namespace TtsWatcherDiscordBot
@@ -48,21 +46,14 @@ namespace TtsWatcherDiscordBot
         private void RegisterServices(ServiceCollection coll)
         {
             SteamWatcherRegistry.Register(coll);
-
-            coll.AddSingleton<DbService>();
+            DiscordCommandRegistry.RegisterCommands(coll);
+            DataBaseRegistry.Register(coll);
+            
             coll.AddSingleton<DiscordService>();
-            coll.AddSingleton<DiscordCommandService>();
-            coll.AddSingleton<SingleServerManagerFactory>();
-
-            coll.AddDbContext<TtsDbContext>();
-            coll.AddEntityFrameworkSqlite();
-
             coll.AddSingleton<DiscordSocketClient>();
 
             coll.AddScoped<DiscordManager>();
             coll.AddScoped<MainManager>();
-
-            coll.AddScoped<SingleDiscordServerManager>();
 
             coll.AddLogging(config =>
             {
