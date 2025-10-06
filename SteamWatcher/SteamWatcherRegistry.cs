@@ -12,11 +12,15 @@ namespace SteamWatcher
             collection.AddSingleton<SteamLobbyTimerService>();
         }
 
+        /// <summary>
+        /// Initializes the local Steam client and runs the infinite loop to read the TTS Matchmaking Data.
+        /// </summary>
         public static Task StartSteamWatcherAsync(ServiceProvider provider, SteamWatcherData data)
         {
-            var timer = provider.GetService<SteamLobbyTimerService>();
+            var timer = provider.GetRequiredService<SteamLobbyTimerService>();
             timer.Init(data);
-            return Task.Run(timer.StartAsync);
+
+            return timer.StartAsync();
         }
     }
 }

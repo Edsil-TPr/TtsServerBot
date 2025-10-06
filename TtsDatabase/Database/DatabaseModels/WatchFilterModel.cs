@@ -15,6 +15,11 @@ public class WatchFilterModel
     /// Either 0 or has a Discord Player ID. 
     /// </summary>
     public ulong ManagedByUserId { get; set; }
+    
+    /// <summary>
+    /// When the watcher is managed by admins, this id is used.
+    /// </summary>
+    public string AdminId { get; set; }
 
     //Searching for values:
     [Required]

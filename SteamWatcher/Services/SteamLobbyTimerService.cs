@@ -6,12 +6,12 @@ public class SteamLobbyTimerService : IDisposable
 {
     private readonly SteamService _steamService;
     private readonly CancellationTokenSource _cancelTokenSource;
-    private SteamWatcherData.OnLobbyDataReceived OnLobbyDataReceived;
+    private SteamWatcherData.OnLobbyDataReceived? OnLobbyDataReceived = null;
     
-    public SteamLobbyTimerService(SteamService steamService)
+    public SteamLobbyTimerService(SteamService steamService, CancellationTokenSource cts)
     {
         _steamService = steamService;
-        _cancelTokenSource = new();
+        _cancelTokenSource = cts;
     }
 
     public void Init(SteamWatcherData data)
@@ -20,13 +20,17 @@ public class SteamLobbyTimerService : IDisposable
         _steamService.Initialize();
     }
 
+    /// <summary>
+    /// Starts an infinite loop requesting <see cref="SteamService.RequestMatchMakingLobbiesAsync"/>,
+    /// and calling <see cref="OnLobbyDataReceived"/>. 
+    /// </summary>
     public async Task StartAsync()
     {
         while (!_cancelTokenSource.Token.IsCancellationRequested)
         {
             var lobbies = await _steamService.RequestMatchMakingLobbiesAsync();
-            await OnLobbyDataReceived(lobbies);
-            
+            await OnLobbyDataReceived!(lobbies);
+
             await Task.Delay(TimeSpan.FromSeconds(60), _cancelTokenSource.Token);
         }
     }

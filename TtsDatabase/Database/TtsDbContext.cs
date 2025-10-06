@@ -11,12 +11,13 @@ public class TtsDbContext : DbContext
     public DbSet<WatchFilterModel> Filters { get; set; }
     
     public TtsDbContext(DbContextOptions options) : base(options)
-    {
-    }
+    { }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder.UseSqlite("Data Source=TtsWatcherDiscordBot.db");
         base.OnConfiguring(optionsBuilder);
     }
+    
+    public Task<ManagedGuildModel> FirstGuild(ulong guildId) => Guilds.FirstAsync(g => g.GuildId == guildId);
 } 

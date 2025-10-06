@@ -9,26 +9,49 @@ public class SteamService : IDisposable
 {
     private readonly ILogger<SteamService> _logger;
     private bool _skippedServers = false;
-    
+    private IReadOnlyList<TtsSteamLobbyData> _lobbyData = new List<TtsSteamLobbyData>();
+
+    /// <summary>
+    /// Gets the time, <see cref="LobbyData"/> has been set.
+    /// </summary>
+    public DateTime QueryTime { get; private set; } = DateTime.Now;
+    public IReadOnlyList<TtsSteamLobbyData> LobbyData
+    {
+        get => _lobbyData;
+        private set
+        {
+            _lobbyData = value;
+            QueryTime = DateTime.Now;
+        }
+    }
+
     public SteamService(ILogger<SteamService> logger)
     {
-        if(SteamClient.IsValid)
+        if (SteamClient.IsValid)
             throw new Exception("Steam service is already running.");
-        
+
         _logger = logger;
     }
-    
+
+    /// <summary>
+    /// Starts the local SteamClient.
+    /// </summary>
     internal void Initialize()
     {
         SteamClient.Init(286160, true);
         _logger.LogInformation("Steam service initialized.");
     }
 
-    public async Task<List<TtsSteamLobbyData>> RequestMatchMakingLobbiesAsync()
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="forceSlowQuery">Forces to query up to 100 lobbies, </param>
+    /// <returns></returns>
+    public async Task<List<TtsSteamLobbyData>> RequestMatchMakingLobbiesAsync(bool forceSlowQuery = false)
     {
         var steamLst = new List<Lobby>();
         //The steam api only returns 50 
-        if (_skippedServers)
+        if (_skippedServers || forceSlowQuery)
         {
             _logger.LogInformation("Running Steam API calls slowly.");
             //Steam API calls with an extra filter, to half the amount of servers queried at once.
@@ -53,16 +76,17 @@ public class SteamService : IDisposable
                 .RequestAsync());
 
         _skippedServers = steamLst.Count > 45;
-        
+
         var lst = new List<TtsSteamLobbyData>();
         foreach (var steamLobby in steamLst)
         {
             lst.Add((TtsSteamLobbyData)steamLobby);
         }
 
+        LobbyData = lst;
         return lst;
     }
-    
+
     public void Dispose()
     {
         SteamClient.Shutdown();

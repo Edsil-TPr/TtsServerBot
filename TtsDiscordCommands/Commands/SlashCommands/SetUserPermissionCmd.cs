@@ -5,10 +5,10 @@ using TtsDiscordCommands.Commands.Base;
 
 namespace TtsDiscordCommands.Commands.SlashCommands;
 
-public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties>
+public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSlashCommand>
 {
     private readonly DbService _dbService;
-    
+
     public const string CommandId = "set_permission";
     public const string Description = "Sets the permission to a user or a role.";
 
@@ -30,60 +30,106 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties>
             .AddOption(new SlashCommandOptionBuilder()
                 .WithName(AddUserOption)
                 .WithDescription("Gives an user permission, to create their own Lobby searcher.")
-                .AddOption("user", ApplicationCommandOptionType.User, "User to give bot permissions.", true))
+                .WithType(ApplicationCommandOptionType.SubCommand)
+                .AddOption("user", ApplicationCommandOptionType.User, "User to give bot permissions.", true)
+                .AddOption(new SlashCommandOptionBuilder()
+                    .WithName("is_admin")
+                    .WithDescription("If the user is an admin, or just can edit their own watcher.")
+                    .WithRequired(false)
+                    .WithDefault(false)
+                    .WithType(ApplicationCommandOptionType.Boolean)))
             .AddOption(new SlashCommandOptionBuilder()
                 .WithName(RemoveUserOption)
                 .WithDescription("Removes user permission to edit the lobby searcher.")
+                .WithType(ApplicationCommandOptionType.SubCommand)
                 .AddOption("user", ApplicationCommandOptionType.User, "User to remove bot permissions.", true))
             .AddOption(new SlashCommandOptionBuilder()
                 .WithName(AddRoleOption)
                 .WithDescription("Gives a role permission to allow bot usage.")
-                .AddOption("role", ApplicationCommandOptionType.Role, "Role to allow bot usage.", true))
+                .WithType(ApplicationCommandOptionType.SubCommand)
+                .AddOption("role", ApplicationCommandOptionType.Role, "Role to allow bot usage.", true)
+                .AddOption(new SlashCommandOptionBuilder()
+                    .WithName("is_admin")
+                    .WithDescription("If the role is an admin role, or just can edit their own watcher.")
+                    .WithRequired(false)
+                    .WithDefault(false)
+                    .WithType(ApplicationCommandOptionType.Boolean)))
             .AddOption(new SlashCommandOptionBuilder()
                 .WithName(RemoveRoleOption)
                 .WithDescription("Removes a role permission to allow bot usage.")
+                .WithType(ApplicationCommandOptionType.SubCommand)
                 .AddOption("role", ApplicationCommandOptionType.Role, "Role to allow bot usage.", true));
 
         return builder.Build();
     }
 
-    public override Task RunSlashCommandAsync(SocketSlashCommand command)
+    public override Task RunCommand(SocketSlashCommand commandArguments)
     {
-        var field = command.Data.Options.FirstOrDefault();
+        var field = commandArguments.Data.Options.FirstOrDefault();
         var id = field.Value;
 
         switch (field.Name)
         {
             case AddUserOption:
-                break;
+                return AddUser(commandArguments);
             case RemoveUserOption:
-                break;
+                return RemoveUser(commandArguments);
             case AddRoleOption:
-                break;
+                return AddRole(commandArguments);
             case RemoveRoleOption:
-                break;
+                return RemoveRole(commandArguments);
         }
 
         return Task.CompletedTask;
     }
 
-    private Task AddUser(SocketSlashCommand user)
+    private async Task AddUser(SocketSlashCommand userArg)
     {
-        return Task.CompletedTask;
+        await GuildInsufficientPermAdmin(userArg, out var value);
+        if (!value) return;
+
+        var data = userArg.Data.Options.FirstOrDefault();
+        var userId = (SocketGuildUser)data.Options.ElementAt(0).Value;
+        var isAdmin = (bool)data.Options.ElementAt(1).Value;
+        await _dbService.AddUser(userId.Id, userArg.GuildId ?? throw new NullReferenceException(), userId.Username, isAdmin);
+
+        await userArg.RespondAsync($"user permission set.", ephemeral:true);
     }
 
-    private Task RemoveUser(SocketSlashCommand user)
+    private async Task RemoveUser(SocketSlashCommand userArg)
     {
-        return Task.CompletedTask;
+        await GuildInsufficientPermAdmin(userArg, out var value);
+        if (!value) return;
+
+        var data = userArg.Data.Options.FirstOrDefault();
+        var userId = (SocketGuildUser)data.Options.First().Value;
+        await _dbService.RemoveUser(userId.Id, userArg.GuildId ?? throw new NullReferenceException());
+        
+        await userArg.RespondAsync($"user permission removed.", ephemeral:true);
     }
 
-    private Task AddRole(SocketSlashCommand role)
+    private async Task AddRole(SocketSlashCommand roleArg)
     {
-        return Task.CompletedTask;
+        await GuildInsufficientPermAdmin(roleArg, out var value);
+        if (!value) return;
+
+        var data = roleArg.Data.Options.FirstOrDefault();
+        var role = (SocketRole)data.Options.ElementAt(0).Value;
+        var isAdmin = (bool)data.Options.ElementAt(1).Value;
+        await _dbService.AddRole(role.Id, roleArg.GuildId ?? throw new NullReferenceException(), role.Name, isAdmin);
+
+        await roleArg.RespondAsync($"role permission set.", ephemeral:true);
     }
 
-    private Task RemoveRole(SocketSlashCommand role)
+    private async Task RemoveRole(SocketSlashCommand roleArg)
     {
-        return Task.CompletedTask;
+        await GuildInsufficientPermAdmin(roleArg, out var value);
+        if (!value) return;
+
+        var data = roleArg.Data.Options.FirstOrDefault();
+        var role = (SocketRole)data.Options.First().Value;
+        await _dbService.RemoveRole(role.Id, roleArg.GuildId ?? throw new NullReferenceException());
+        
+        await roleArg.RespondAsync($"role permission removed.", ephemeral:true);
     }
 }

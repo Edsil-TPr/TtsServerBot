@@ -6,8 +6,10 @@ using TtsWatcherDiscordBot.Services.Discord;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SteamWatcher;
+using SteamWatcher.Services;
 using SteamWatcher.SteamData;
 using TtsDatabase;
+using TtsDatabase.Database;
 using TtsDiscordCommands;
 using TtsWatcherDiscordBot.Manager;
 
@@ -26,21 +28,25 @@ namespace TtsWatcherDiscordBot
             var collection = new ServiceCollection();
             RegisterServices(collection);
             var provider = collection.BuildServiceProvider();
-            var setting = provider.GetService<IOptions<ConfigSettings>>();
 
-            var discordManager = provider.GetService<DiscordManager>();
+            // var context = provider.GetService<TtsDbContext>();
+            // context.Database.EnsureCreated();
+
+            var setting = provider.GetRequiredService<IOptions<ConfigSettings>>();
+
+            var discordManager = provider.GetRequiredService<DiscordManager>();
             await discordManager.StartAsync(setting.Value.DiscordToken);
+
+            var timer = provider.GetRequiredService<SteamLobbyTimerService>();
+            var steamService = provider.GetRequiredService<SteamService>();
+            timer.Init(new SteamWatcherData(_ => { return Task.CompletedTask; }));
+            //Creating default data.
+            await steamService.RequestMatchMakingLobbiesAsync(true);
 
             await Task.Delay(-1);
 
-            SteamWatcherRegistry.StartSteamWatcherAsync(provider,
-                new SteamWatcherData(_ => { return Task.CompletedTask; }));
-
-            // var mainManager = provider.GetService<MainManager>();
-            // await mainManager.InitializeAsync();
-            // var app = config.Build();
-            //
-            // var discordApiKey = config["DiscordApiKey"];
+            //StartSteamWatcherAsync is an infinite looping Task.
+            await SteamWatcherRegistry.StartSteamWatcherAsync(provider, new SteamWatcherData(_ => { return Task.CompletedTask; }));
         }
 
         private void RegisterServices(ServiceCollection coll)
@@ -48,7 +54,9 @@ namespace TtsWatcherDiscordBot
             SteamWatcherRegistry.Register(coll);
             DiscordCommandRegistry.RegisterCommands(coll);
             DataBaseRegistry.Register(coll);
-            
+
+            coll.AddSingleton<CancellationTokenSource>();
+
             coll.AddSingleton<DiscordService>();
             coll.AddSingleton<DiscordSocketClient>();
 

@@ -2,24 +2,28 @@ using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TtsDatabase.Services;
+using TtsDiscordCommands.Commands.Base;
 using TtsDiscordCommands.Manager;
 using TtsWatcherDiscordBot.Data;
 using TtsWatcherDiscordBot.Services.Discord;
 
 namespace TtsWatcherDiscordBot.Manager;
 
-public class DiscordManager : IStartManager, IDisposable
+public partial class DiscordManager : IStartManager, IDisposable
 {
     private readonly ILogger<DiscordManager> _logger;
     private readonly DiscordSocketClient _client;
     private readonly DiscordCommandManager _commandManager;
+    private readonly DbService _dbService;
 
-    public DiscordManager(ILogger<DiscordManager> logger, DiscordSocketClient client, DiscordCommandManager commandManager)
+    public DiscordManager(ILogger<DiscordManager> logger, DiscordSocketClient client, DiscordCommandManager commandManager,
+        DbService dbService)
     {
         _logger = logger;
         _client = client;
         _commandManager = commandManager;
-        _client.UserCommandExecuted += ClientOnUserCommandExecuted;
+        _dbService = dbService;
     }
 
     public void Dispose()
@@ -29,16 +33,14 @@ public class DiscordManager : IStartManager, IDisposable
 
     public async Task StartAsync(object discordToken)
     {
+        _client.GuildAvailable += OnGuildJoin;
+        _client.GuildUnavailable += OnGuildLeave;
+        _client.Ready += OnClientReady;
+        
         await _client.LoginAsync(TokenType.Bot, (string)discordToken);
         await _client.StartAsync();
-
         
         _logger.LogInformation("Connected to discord");
-    }
-
-    public Task StartAsync()
-    {
-        throw new NotImplementedException();
     }
 
     private Task ClientOnUserCommandExecuted(SocketUserCommand arg)

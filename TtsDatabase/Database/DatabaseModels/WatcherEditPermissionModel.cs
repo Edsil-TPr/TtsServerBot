@@ -21,6 +21,7 @@ public class WatcherEditPermissionModel
 
 public enum PermissionLevel
 {
-    EditOwn,
-    Admin
+    None = -1,
+    EditOwn = 0,
+    Admin = 1
 }

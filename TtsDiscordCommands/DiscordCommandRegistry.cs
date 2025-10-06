@@ -11,8 +11,10 @@ namespace TtsDiscordCommands
         public static void RegisterCommands(ServiceCollection serviceCollection)
         {
             serviceCollection.AddSingleton<DiscordCommandManager>();
+            serviceCollection.AddSingleton<GuildManager>();
 
             serviceCollection.RegisterDiscordCommand<SetUserPermissionCmd>();
+            serviceCollection.RegisterDiscordCommand<QueryLobbiesCmd>();
         }
 
         private static void RegisterDiscordCommand<TCommand>(this ServiceCollection serviceCollection) 

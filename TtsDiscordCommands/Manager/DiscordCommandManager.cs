@@ -8,14 +8,23 @@ namespace TtsDiscordCommands.Manager;
 public class DiscordCommandManager
 {
     private readonly DiscordSocketClient _client;
-    private readonly ServiceProvider _provider;
+    private readonly IServiceProvider _provider;
+    private readonly GuildManager _guildManager;
 
-    public DiscordCommandManager(DiscordSocketClient client, ServiceProvider provider)
+    public static Dictionary<string, IBaseCommand> CommandMap { get; } = new();
+
+    public DiscordCommandManager(DiscordSocketClient client, IServiceProvider provider, GuildManager guildManager)
     {
         _client = client;
         _provider = provider;
+        _guildManager = guildManager;
+        
         _client.Ready += ClientOnReady;
+        _client.UserCommandExecuted += ClientOnUserCommandExecuted;
+        _client.SlashCommandExecuted += ClientOnSlashCommandExecuted;
     }
+
+    public static void RegisterBaseCommand(string key, IBaseCommand command) => CommandMap.Add(key, command);
 
     private async Task ClientOnReady()
     {
@@ -23,7 +32,25 @@ public class DiscordCommandManager
         {
             await command.Register(_client);
         }
-            
     }
 
+    private Task ClientOnSlashCommandExecuted(SocketSlashCommand command)
+    {
+        if (CommandMap.TryGetValue(command.CommandName, out IBaseCommand baseCommand))
+        {
+            return baseCommand.RunObjectCommand(command);
+        }
+        
+        return Task.CompletedTask;
+    }
+
+    private Task ClientOnUserCommandExecuted(SocketUserCommand command)
+    {
+        if (CommandMap.TryGetValue(command.User.Id.ToString(), out IBaseCommand baseCommand))
+        {
+            return baseCommand.RunObjectCommand(command);
+        }
+        
+        return Task.CompletedTask;
+    }
 }
