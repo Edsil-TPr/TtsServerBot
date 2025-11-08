@@ -10,8 +10,8 @@ public record TtsSteamLobbyData
 {
     private const string TableTopHostName = "hostname";
     private const string TableTopGameName = "gamename";
-    private const string TableTopMaxPlayers = "maxPlayers";
-    private const string TableTopCurrentPlayers = "currentPlayers";
+    private const string TableTopMaxPlayers = "maxplayers";
+    private const string TableTopCurrentPlayers = "currentplayers";
     private const string TableTopOwnerId = "ownerid";
 
     public SteamId Id { get; init; }
@@ -20,8 +20,9 @@ public record TtsSteamLobbyData
     public string MaxPlayers { get; init; }
     public string CurrentPlayer { get; set; }
     public string OwnerId { get; init; }
-    
-    public TtsSteamLobbyData(SteamId id, string hostName, string gameName, string maxPlayers, string currentPlayer, string ownerId)
+
+    public TtsSteamLobbyData(SteamId id, string hostName, string gameName, string maxPlayers, string currentPlayer,
+        string ownerId)
     {
         Id = id;
         HostName = hostName;
@@ -29,6 +30,19 @@ public record TtsSteamLobbyData
         MaxPlayers = maxPlayers;
         CurrentPlayer = currentPlayer;
         OwnerId = ownerId;
+    }
+
+    public override string ToString()
+    {
+        var t = "";
+        t = CurrentPlayer + "/" + MaxPlayers + "\t";
+        if (HostName.Length > 25)
+            t += HostName[..24] + " ";
+        else
+            t += HostName + "                         "[..(25 - HostName.Length)];
+
+        t += GameName.Replace("\r", "").Replace("\n", "");
+        return t;
     }
 
     public static explicit operator TtsSteamLobbyData(Lobby lobby)
@@ -41,18 +55,40 @@ public record TtsSteamLobbyData
 
         foreach (var pair in lobby.Data)
         {
-            if(pair.Key == TableTopHostName)
-                hostName = pair.Value;
-            else if(pair.Key == TableTopGameName)
-                gameName = pair.Value;
-            else if (pair.Key == TableTopMaxPlayers)
-                maxPlayers = pair.Value;
-            else if (pair.Key == TableTopCurrentPlayers)
-                currentPlayer = pair.Value;
-            else if (pair.Key == TableTopOwnerId)
-                ownerId = pair.Value;
+            //somehow the key name of the lobby data is not consistently written as "gamename" or "gameName", so we lowercase it here.
+            switch (pair.Key.ToLower())
+            {
+                case TableTopHostName:
+                    hostName = pair.Value;
+                    break;
+                case TableTopGameName:
+                    gameName = pair.Value;
+                    break;
+                case TableTopMaxPlayers:
+                    maxPlayers = pair.Value;
+                    break;
+                case TableTopCurrentPlayers:
+                    currentPlayer = pair.Value;
+                    break;
+                case TableTopOwnerId:
+                    ownerId = pair.Value;
+                    break;
+            }
+            
         }
-        
+
+        if (hostName.Contains("Rage"))
+        {
+            try
+            {
+                
+            }
+            catch (Exception)
+            {
+                
+            }
+        }
+
         return new TtsSteamLobbyData(lobby.Id, hostName, gameName, maxPlayers, currentPlayer, ownerId);
     }
 }

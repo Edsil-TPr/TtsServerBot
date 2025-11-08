@@ -1,6 +1,7 @@
 using Discord;
 using Discord.WebSocket;
 using SteamWatcher.Services;
+using SteamWatcher.SteamData;
 using TtsDiscordCommands.Commands.Base;
 
 namespace TtsDiscordCommands.Commands.SlashCommands;
@@ -9,9 +10,10 @@ public class QueryLobbiesCmd : BaseCommand<SlashCommandProperties, SocketSlashCo
 {
     public const string CommandId = "query_tts_lobbies";
 
+    //public const string ForceDataUpdate = "force_update";
+
     private readonly SteamService _steamService;
     private readonly DiscordSocketClient _client;
-
 
     public QueryLobbiesCmd(SteamService steamService, DiscordSocketClient client) : base(CommandId)
     {
@@ -22,56 +24,66 @@ public class QueryLobbiesCmd : BaseCommand<SlashCommandProperties, SocketSlashCo
     public override SlashCommandProperties GetCommand()
     {
         var builder = new SlashCommandBuilder()
-            .WithName(CommandId)
-            .WithDescription("Query currently open Tabletop Simulator Matchmaking Lobbies");
+                .WithName(CommandId)
+                .WithDescription("Query currently open Tabletop Simulator Matchmaking Lobbies")
+            // .AddOption(new SlashCommandOptionBuilder()
+            //     .WithName(ForceDataUpdate)
+            //     .WithDescription("Make a new Steam Matchmaking API request, to get the current Data.")
+            //     .WithType(ApplicationCommandOptionType.Boolean)
+            //     .WithDefault(false)
+            //     .WithRequired(false))
+            ;
 
         return builder.Build();
     }
 
-    public override async Task RunCommand(SocketSlashCommand commandArguments)
+    public override Task RunCommand(SocketSlashCommand commandArguments)
+    {
+        var data = commandArguments.Data.Options.FirstOrDefault();
+        var forceLiveData = (bool)(data?.Value ?? false);
+
+        //TODO Somehow get live data working even though the 3 second discord slash command response limit.         
+        if (forceLiveData)
+        {
+            return LiveDataReaction(commandArguments);
+        }
+
+        return CachedDataReaction(commandArguments);
+    }
+
+    private async Task LiveDataReaction(SocketSlashCommand commandArguments)
     {
         // await commandArguments.RespondAsync("Test");
-        //
+
+        //Telling the user that the command is aknowledged and worked on.
         await commandArguments.DeferAsync(true);
         // await commandArguments.RespondAsync("Loading lobbies...");
-        var lobbies = await _steamService.RequestMatchMakingLobbiesAsync();
-        var writer = new StringWriter();
+        var lobbies = await _steamService.RequestMatchMakingLobbiesAsync(true);
 
-        writer.WriteLine($"Currently {lobbies.Count} open Lobbies are:");
-        // writer.WriteLine("```");
+        await commandArguments.DeleteOriginalResponseAsync();
+
+        await commandArguments.RespondWithFileAsync(BuildLobbyFile(lobbies), "lobby_data.txt",
+            $"Found {lobbies.Count} currently open lobbies:");
+    }
+
+    private Task CachedDataReaction(SocketSlashCommand commandArguments)
+    {
+        var channel = _client.GetChannel((ulong)commandArguments.ChannelId) as ISocketMessageChannel;
+        var timeDiff = DateTime.Now - _steamService.QueryTime;
+        var cachecLobbies = _steamService.LobbyData;
+        return commandArguments.RespondWithFileAsync(BuildLobbyFile(cachecLobbies), "lobby_data.txt",
+            $"Found {cachecLobbies.Count} lobbies, last update was {timeDiff.Seconds} seconds ago:");
+    }
+
+    private Stream BuildLobbyFile(IReadOnlyList<TtsSteamLobbyData> lobbies)
+    {
+        var memoryStream = new MemoryStream();
+        var stream = new StreamWriter(memoryStream);
         foreach (var lobby in lobbies)
         {
-            writer.WriteLine(GetMax(lobby.HostName, 22) + "-|-" + GetMax(lobby.GameName, 22));
+            stream.WriteLine(lobby.ToString());
         }
 
-        string GetMax(string input, int max)
-        {
-            if(string.IsNullOrEmpty(input))
-                return input;
-            
-            if(input.Length < max)
-                return input;
-            
-            return input.Substring(0, max);
-        }
-        
-        // writer.WriteLine("```");
-        var text = GetMax(writer.ToString(), 1950);
-        // await commandArguments.DeleteOriginalResponseAsync();
-        // _client.GetGuild((ulong)commandArguments.GuildId).GetChannel()
-
-        await commandArguments.FollowupAsync(text);
-        // await commandArguments.RespondAsync(text);
-        // await commandArguments.ModifyOriginalResponseAsync(t => t.Content = text);
-        // await commandArguments.FollowupAsync(text, ephemeral: true);
-
-        // await commandArguments.DeleteOriginalResponseAsync();
-        //
-        // await commandArguments.Channel.SendMessageAsync(text);
-        // var channel = _client.GetGuild((ulong)commandArguments.GuildId).GetChannel(commandArguments.InteractionChannel.Id);
-        // channel.
-        // _client.GetChannel((ulong)commandArguments.ChannelId).
-
-        // await commandArguments.ModifyOriginalResponseAsync(properties => properties.Content = writer.ToString());
+        return memoryStream;
     }
 }

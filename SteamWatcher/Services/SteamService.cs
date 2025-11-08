@@ -11,14 +11,16 @@ public class SteamService : IDisposable
     private bool _skippedServers = false;
     private IReadOnlyList<TtsSteamLobbyData> _lobbyData = new List<TtsSteamLobbyData>();
 
+
     /// <summary>
     /// Gets the time, <see cref="LobbyData"/> has been set.
     /// </summary>
     public DateTime QueryTime { get; private set; } = DateTime.Now;
+
     public IReadOnlyList<TtsSteamLobbyData> LobbyData
     {
         get => _lobbyData;
-        private set
+        set
         {
             _lobbyData = value;
             QueryTime = DateTime.Now;
@@ -43,12 +45,14 @@ public class SteamService : IDisposable
     }
 
     /// <summary>
-    /// 
+    /// Queries the Matchmaking lobby data of TableTop Simulator and returns up to 100 lobbies that are currently open and don't require a password to join.
     /// </summary>
-    /// <param name="forceSlowQuery">Forces to query up to 100 lobbies, </param>
-    /// <returns></returns>
-    public async Task<List<TtsSteamLobbyData>> RequestMatchMakingLobbiesAsync(bool forceSlowQuery = false)
+    /// <param name="forceSlowQuery">Forces to query up to 100 lobbies with 2 seperate api calls, since they are limited to 50 max on each call.</param>
+    public async Task<IReadOnlyList<TtsSteamLobbyData>> RequestMatchMakingLobbiesAsync(bool forceSlowQuery = false)
     {
+        if (QueryTime < DateTime.Now.AddSeconds(-15) && !forceSlowQuery)
+            return LobbyData;
+
         var steamLst = new List<Lobby>();
         //The steam api only returns 50 
         if (_skippedServers || forceSlowQuery)
@@ -61,7 +65,7 @@ public class SteamService : IDisposable
                 .WithHigher("lobbypage", 29)
                 .FilterDistanceWorldwide()
                 .RequestAsync());
-            //Waiting 10 seconds here is not necessary since we are running a steamclient and not server.
+            //Waiting 10 seconds here is not necessary since we are running a steam-client and not a steam server which is rate limited.
             await Task.Delay(10000);
             steamLst.AddRange(await SteamMatchmaking.LobbyList
                 .WithKeyValue("passworded", "False")

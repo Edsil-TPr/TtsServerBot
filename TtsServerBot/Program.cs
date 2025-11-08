@@ -1,4 +1,6 @@
-﻿using Discord.WebSocket;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using Discord.WebSocket;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TtsWatcherDiscordBot.Data;
@@ -12,6 +14,7 @@ using TtsDatabase;
 using TtsDatabase.Database;
 using TtsDiscordCommands;
 using TtsWatcherDiscordBot.Manager;
+using JsonConverter = Newtonsoft.Json.JsonConverter;
 
 namespace TtsWatcherDiscordBot
 {
@@ -39,9 +42,11 @@ namespace TtsWatcherDiscordBot
 
             var timer = provider.GetRequiredService<SteamLobbyTimerService>();
             var steamService = provider.GetRequiredService<SteamService>();
-            timer.Init(new SteamWatcherData(_ => { return Task.CompletedTask; }));
-            //Creating default data.
-            await steamService.RequestMatchMakingLobbiesAsync(true);
+            steamService.LobbyData = SteamTestData.GetTestData();
+             //timer.Init(new SteamWatcherData(_ => { return Task.CompletedTask; }));
+            // Creating default data.
+             //var lobbies = await steamService.RequestMatchMakingLobbiesAsync(true);
+             //var data = JsonSerializer.Serialize(lobbies, new JsonSerializerOptions() { PropertyNameCaseInsensitive = true });
 
             await Task.Delay(-1);
 

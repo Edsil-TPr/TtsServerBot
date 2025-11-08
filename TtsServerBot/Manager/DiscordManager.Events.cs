@@ -7,6 +7,7 @@ public partial class DiscordManager
 {
     private async Task OnClientReady()
     {
+        //Checking if any guild has been added since last time the bot went online.
         Dictionary<ManagedGuildModel, bool> activeGuilds = new();
         var existingGuilds = await _dbService.GetGuilds();
 

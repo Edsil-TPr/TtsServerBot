@@ -17,8 +17,16 @@ public abstract class BaseCommand<TCommand, TCommandArg> : IBaseCommand
     public abstract TCommand GetCommand();
     public abstract Task RunCommand(TCommandArg commandArguments);
 
-    public virtual async Task Register(DiscordSocketClient client)
+    public virtual async Task Register(DiscordSocketClient client, ulong? guildId = null,
+        bool developmentRegistry = false)
     {
+        if (guildId != null)
+        {
+            var guild = client.GetGuild(guildId ?? throw new NullReferenceException());
+            await guild.CreateApplicationCommandAsync(GetCommand());
+            return;
+        }
+
         foreach (var guild in client.Guilds)
         {
             await guild.CreateApplicationCommandAsync(GetCommand());
@@ -43,7 +51,7 @@ public abstract class BaseCommand<TCommand, TCommandArg> : IBaseCommand
 
         return Task.CompletedTask;
     }
-    
+
     protected Task GuildInsufficientPermBase(SocketInteraction interaction, out bool hasPermission)
     {
         hasPermission = GuildCheckAdminPermission(interaction);
@@ -62,8 +70,33 @@ public abstract class BaseCommand<TCommand, TCommandArg> : IBaseCommand
         GuildManager.Instance.CheckGuildPermission(interaction, PermissionLevel.EditOwn);
 }
 
+public abstract class GlobalBaseCommand<TCommand, TCommandArg> : BaseCommand<TCommand, TCommandArg>
+    where TCommand : ApplicationCommandProperties
+    where TCommandArg : SocketCommandBase
+{
+    protected GlobalBaseCommand(string commandName) : base(commandName)
+    {
+    }
+
+    public override Task Register(DiscordSocketClient client, ulong? guildId = null,
+        bool developmentRegistry = false)
+    {
+        if (developmentRegistry)
+            return client.CreateGlobalApplicationCommandAsync(GetCommand());
+
+        return Task.CompletedTask;
+    }
+}
+
 public interface IBaseCommand
 {
-    Task Register(DiscordSocketClient client);
+    /// <summary>
+    /// Register the bot commands.
+    /// </summary>
+    /// <param name="client"></param>
+    /// <param name="guildId">The single guild id, that needs command registration.</param>
+    /// <param name="developmentRegistry">Used for updating global commands in development.</param>
+    Task Register(DiscordSocketClient client, ulong? guildId = null, bool developmentRegistry = false);
+
     Task RunObjectCommand(object argument);
 }

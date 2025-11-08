@@ -2,7 +2,7 @@ namespace SteamWatcher.SteamData;
 
 public class SteamWatcherData
 {
-    public delegate Task OnLobbyDataReceived(List<TtsSteamLobbyData> lobbyData);
+    public delegate Task OnLobbyDataReceived(IReadOnlyList<TtsSteamLobbyData> lobbyData);
     
     public readonly OnLobbyDataReceived _onLobbyDataReceived;
 
