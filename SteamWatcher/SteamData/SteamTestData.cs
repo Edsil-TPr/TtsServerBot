@@ -1,9 +1,14 @@
+using SteamWatcher.Services;
 using System.Text.Json;
 
 namespace SteamWatcher.SteamData;
 
 public class SteamTestData
 {
+    /// <summary>
+    /// Creates a mock of the matchmaking data normally a call of a <see cref="SteamService.RequestMatchMakingLobbiesAsync(bool)"/> would generate.
+    /// </summary>
+    /// <returns></returns>
     public static List<TtsSteamLobbyData> GetTestData()
     {
       return JsonSerializer.Deserialize<List<TtsSteamLobbyData>>(JsonData);

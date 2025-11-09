@@ -27,7 +27,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Data\General\" />
 	  <Folder Include="Lib\" />
 	</ItemGroup>
 

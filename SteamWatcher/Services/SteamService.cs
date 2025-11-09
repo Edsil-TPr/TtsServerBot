@@ -13,7 +13,7 @@ public class SteamService : IDisposable
 
 
     /// <summary>
-    /// Gets the time, <see cref="LobbyData"/> has been set.
+    /// Gets the time, when <see cref="LobbyData"/> has been set.
     /// </summary>
     public DateTime QueryTime { get; private set; } = DateTime.Now;
 

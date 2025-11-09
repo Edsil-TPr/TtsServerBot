@@ -76,18 +76,6 @@ public record TtsSteamLobbyData
             }
         }
 
-        if (hostName.Contains("Rage"))
-        {
-            try
-            {
-                
-            }
-            catch (Exception)
-            {
-                
-            }
-        }
-
         return new TtsSteamLobbyData(lobby.Id, hostName, gameName, maxPlayers, currentPlayer, ownerId);
     }
 }

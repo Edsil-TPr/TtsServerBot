@@ -1,20 +1,15 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization;
-using Discord.WebSocket;
+﻿using Discord.WebSocket;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TtsWatcherDiscordBot.Data;
-using TtsWatcherDiscordBot.Services.Discord;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SteamWatcher;
 using SteamWatcher.Services;
 using SteamWatcher.SteamData;
 using TtsDatabase;
-using TtsDatabase.Database;
 using TtsDiscordCommands;
 using TtsWatcherDiscordBot.Manager;
-using JsonConverter = Newtonsoft.Json.JsonConverter;
 
 namespace TtsWatcherDiscordBot
 {
@@ -63,7 +58,6 @@ namespace TtsWatcherDiscordBot
 
             coll.AddSingleton<CancellationTokenSource>();
 
-            coll.AddSingleton<DiscordService>();
             coll.AddSingleton<DiscordSocketClient>();
 
             coll.AddScoped<DiscordManager>();

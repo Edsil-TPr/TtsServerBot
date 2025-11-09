@@ -6,7 +6,6 @@ using TtsDatabase.Services;
 using TtsDiscordCommands.Commands.Base;
 using TtsDiscordCommands.Manager;
 using TtsWatcherDiscordBot.Data;
-using TtsWatcherDiscordBot.Services.Discord;
 
 namespace TtsWatcherDiscordBot.Manager;
 
@@ -41,10 +40,5 @@ public partial class DiscordManager : IStartManager, IDisposable
         await _client.StartAsync();
         
         _logger.LogInformation("Connected to discord");
-    }
-
-    private Task ClientOnUserCommandExecuted(SocketUserCommand arg)
-    {
-        return Task.CompletedTask;
     }
 }

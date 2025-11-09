@@ -32,6 +32,8 @@ public partial class QueryWatcherCmd : BaseSlashCommand
 
     public override Task RunCommand(SocketSlashCommand commandArguments)
     {
+        //TODO Change the permission requirement, for different use cases.
+
         var option = commandArguments.Data.Options.FirstOrDefault();
 
         switch (option?.Name)

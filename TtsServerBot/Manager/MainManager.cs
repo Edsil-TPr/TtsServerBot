@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using TtsWatcherDiscordBot.Services;
 
 namespace TtsWatcherDiscordBot.Manager;
 
