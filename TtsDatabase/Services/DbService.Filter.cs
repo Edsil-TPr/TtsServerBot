@@ -11,7 +11,7 @@ public partial class DbService
     /// Fails when a model already exists with the same GuildId and UserId.
     /// </summary>
     /// <returns>If a new <see cref="WatchFilterModel"/> database entry has been created.</returns>
-    public async Task<bool> TryCreateOwnWatcher(ulong guildId, ulong userId,
+    public async Task<bool> TryCreateOwnWatcher(ulong guildId, ulong userId, string adminId,
         string gameName, ulong channelId, string message, string steamId, bool updatePlayerCount)
     {
         //Each discord account should only have one watcher per guild.
@@ -22,6 +22,7 @@ public partial class DbService
         {
             GuildId = guildId,
             ManagedByUserId = userId,
+            AdminId = adminId,
             Message = message,
             SearchGameText = gameName,
             SearchHostSteamId = steamId,
@@ -71,5 +72,21 @@ public partial class DbService
         _context.Filters.Remove(existingModel);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    public Task<WatchFilterModel> GetSingleWatchFilter(ulong guildId, ulong? userId = null, string? adminId = null)
+    {
+        return _context.Filters.FirstOrDefaultAsync(model
+            => model.GuildId == guildId
+               // we are searching either for an user id or an admin id.
+               && ((userId != null && model.ManagedByUserId == userId) || (adminId != null && model.AdminId == adminId)));
+    }
+
+    public Task<List<WatchFilterModel>> GetWatchFilters(ulong guildId, bool? onlyUserFilters, bool? onlyAdminFilters)
+    {
+        return _context.Filters.Where(model 
+            => model.GuildId == guildId
+            //Checking either if 
+            && (onlyUserFilters == true && model.ManagedByUserId != 0) || (onlyAdminFilters == true && model.AdminId != "")).ToListAsync();
     }
 }

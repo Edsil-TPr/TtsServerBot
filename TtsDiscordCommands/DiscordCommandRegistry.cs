@@ -1,8 +1,8 @@
-﻿using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using TtsDiscordCommands.Commands.Base;
-using TtsDiscordCommands.Commands.SlashCommands;
+using TtsDiscordCommands.Commands.SlashCommands.Admin;
 using TtsDiscordCommands.Commands.SlashCommands.OwnWatcherCommands;
+using TtsDiscordCommands.Commands.SlashCommands.QueryCommands;
 using TtsDiscordCommands.Manager;
 
 namespace TtsDiscordCommands
@@ -15,14 +15,15 @@ namespace TtsDiscordCommands
             serviceCollection.AddSingleton<GuildManager>();
 
             serviceCollection.RegisterDiscordCommand<SetUserPermissionCmd>();
-            serviceCollection.RegisterDiscordCommand<QueryLobbiesCmd>();
+            serviceCollection.RegisterDiscordCommand<AdminWatcherCmd>();
             
-            serviceCollection.RegisterDiscordCommand<CreateOwnWatcherCmd>();
-            serviceCollection.RegisterDiscordCommand<DeleteOwnWatcherCmd>();
-            serviceCollection.RegisterDiscordCommand<EditOwnWatcherCmd>();
+            serviceCollection.RegisterDiscordCommand<OwnWatcherCmd>();
+
+            serviceCollection.RegisterDiscordCommand<QueryWatcherCmd>();
+            serviceCollection.RegisterDiscordCommand<QueryLobbiesCmd>();
         }
 
-        private static void RegisterDiscordCommand<TCommand>(this ServiceCollection serviceCollection) 
+        private static void RegisterDiscordCommand<TCommand>(this ServiceCollection serviceCollection)
             where TCommand : class, IBaseCommand
         {
             serviceCollection.AddTransient<IBaseCommand, TCommand>();

@@ -4,7 +4,7 @@ using TtsDatabase.Database.DatabaseModels;
 using TtsDatabase.Services;
 using TtsDiscordCommands.Commands.Base;
 
-namespace TtsDiscordCommands.Commands.SlashCommands;
+namespace TtsDiscordCommands.Commands.SlashCommands.Admin;
 
 public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSlashCommand>
 {

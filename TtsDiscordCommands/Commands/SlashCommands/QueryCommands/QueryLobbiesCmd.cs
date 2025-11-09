@@ -4,7 +4,7 @@ using SteamWatcher.Services;
 using SteamWatcher.SteamData;
 using TtsDiscordCommands.Commands.Base;
 
-namespace TtsDiscordCommands.Commands.SlashCommands;
+namespace TtsDiscordCommands.Commands.SlashCommands.QueryCommands;
 
 public class QueryLobbiesCmd : BaseCommand<SlashCommandProperties, SocketSlashCommand>
 {

@@ -1,32 +1,23 @@
 using Discord;
 using Discord.WebSocket;
-using TtsDatabase.Services;
-using TtsDiscordCommands.Commands.Base;
 
 namespace TtsDiscordCommands.Commands.SlashCommands.OwnWatcherCommands;
 
-public class EditOwnWatcherCmd : BaseSlashCommand
+//SubCommand of the "own watcher command" to edit your users watcher.
+public partial class OwnWatcherCmd
 {
-    public const string CommandId = "edit_own_watcher";
-
+    public const string OwnWatcherEditId = "edit";
+    
     public const string EditGameName = "edit_game_name";
     public const string EditHosterSteamId = "edit_hoster_steam_id";
     public const string EditChannelToInteractWith = "edit_channel_to_interact_with";
     public const string EditChannelMessage = "edit_channel_message";
     public const string EditUpdatePlayerCount = "edit_update_player_count";
-
-    private readonly DbService _dbService;
-
-    public EditOwnWatcherCmd(DbService dbService) : base(CommandId)
-    {
-        _dbService = dbService;
-    }
-
-    public override SlashCommandProperties GetCommand()
-    {
-        var builder = new SlashCommandBuilder()
-            .WithName(CommandId)
+    
+    private SlashCommandOptionBuilder EditOption => new SlashCommandOptionBuilder()
+            .WithName(OwnWatcherEditId)
             .WithDescription("Edit your own watcher")
+            .WithType(ApplicationCommandOptionType.SubCommand)
             .AddOption(new SlashCommandOptionBuilder()
                 .WithName(EditGameName)
                 .WithDescription("Edit the game name for your watcher")
@@ -55,15 +46,12 @@ public class EditOwnWatcherCmd : BaseSlashCommand
                 .WithRequired(false)
                 .WithType(ApplicationCommandOptionType.Boolean));
 
-        return builder.Build();
-    }
-
-    public override async Task RunCommand(SocketSlashCommand commandArguments)
+    public async Task EditWatcher(SocketSlashCommand commandArguments, SocketSlashCommandDataOption optionData)
     {
         var guildId = commandArguments.GuildId ?? throw new NullReferenceException("GuildId is null");
         var userId = commandArguments.User?.Id ?? throw new NullReferenceException("User is null");
 
-        ReadOptions(commandArguments,
+        ReadEditOptions(optionData,
             out string? gameName,
             out ulong? channelTarget,
             out string? message,
@@ -89,7 +77,7 @@ public class EditOwnWatcherCmd : BaseSlashCommand
         await commandArguments.RespondAsync("Updated watcher", ephemeral: true);
     }
 
-    private void ReadOptions(SocketSlashCommand cmdArgument,
+    private void ReadEditOptions(SocketSlashCommandDataOption optionData,
         out string? gameName, out ulong? channelTarget, out string? message, out string? steamId,
         out bool? updatePlayerCount)
     {
@@ -99,24 +87,24 @@ public class EditOwnWatcherCmd : BaseSlashCommand
         steamId = null;
         updatePlayerCount = null;
 
-        foreach (var optionData in cmdArgument.Data.Options)
+        foreach (var option in optionData.Options)
         {
-            switch (optionData.Name)
+            switch (option.Name)
             {
                 case EditGameName:
-                    gameName = (string)optionData.Value;
+                    gameName = (string)option.Value;
                     break;
                 case EditChannelToInteractWith:
                     channelTarget = (ulong)optionData.Value;
                     break;
                 case EditChannelMessage:
-                    message = (string)optionData.Value;
+                    message = (string)option.Value;
                     break;
                 case EditHosterSteamId:
-                    steamId = (string)optionData.Value;
+                    steamId = (string)option.Value;
                     break;
                 case EditUpdatePlayerCount:
-                    updatePlayerCount = (bool)optionData.Value;
+                    updatePlayerCount = (bool)option.Value;
                     break;
             }
         }

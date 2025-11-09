@@ -18,7 +18,7 @@ public class DiscordCommandManager
         _client = client;
         _provider = provider;
         _guildManager = guildManager;
-        
+
         _client.Ready += ClientOnReady;
         _client.UserCommandExecuted += ClientOnUserCommandExecuted;
         _client.SlashCommandExecuted += ClientOnSlashCommandExecuted;
@@ -28,6 +28,8 @@ public class DiscordCommandManager
 
     private async Task ClientOnReady()
     {
+        // await Debug_ResetBotCommands();
+        
         foreach (var command in _provider.GetServices<IBaseCommand>())
         {
             await command.Register(_client);
@@ -40,7 +42,7 @@ public class DiscordCommandManager
         {
             return baseCommand.RunObjectCommand(command);
         }
-        
+
         return Task.CompletedTask;
     }
 
@@ -50,7 +52,15 @@ public class DiscordCommandManager
         {
             return baseCommand.RunObjectCommand(command);
         }
-        
+
         return Task.CompletedTask;
+    }
+
+    private async Task Debug_ResetBotCommands()
+    {
+        foreach (var guild in _client.Guilds)
+        {
+            await guild.DeleteApplicationCommandsAsync();
+        }
     }
 }

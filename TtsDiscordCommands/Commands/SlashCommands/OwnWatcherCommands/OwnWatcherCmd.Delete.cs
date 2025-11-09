@@ -1,32 +1,19 @@
 using Discord;
 using Discord.WebSocket;
-using TtsDatabase.Database.DatabaseModels;
-using TtsDatabase.Services;
-using TtsDiscordCommands.Commands.Base;
 
 namespace TtsDiscordCommands.Commands.SlashCommands.OwnWatcherCommands;
 
-public class DeleteOwnWatcherCmd : BaseSlashCommand
+//SubCommand of the "own watcher command" to delete your own users watcher.
+public partial class OwnWatcherCmd
 {
-    public const string CommandId = "delete_own_watcher";
+    public const string OwnWatcherDeleteId = "delete";
 
-    private readonly DbService _dbService;
-
-    public DeleteOwnWatcherCmd(DbService dbService) : base(CommandId, PermissionLevel.EditOwn)
-    {
-        _dbService = dbService;
-    }
-
-    public override SlashCommandProperties GetCommand()
-    {
-        var builder = new SlashCommandBuilder()
-            .WithName(CommandId)
-            .WithDescription("Delete your own watcher.");
-
-        return builder.Build();
-    }
-
-    public override async Task RunCommand(SocketSlashCommand commandArguments)
+    private SlashCommandOptionBuilder DeleteOption => new SlashCommandOptionBuilder()
+        .WithName(OwnWatcherDeleteId)
+        .WithDescription("Delete your users watcher.")
+        .WithType(ApplicationCommandOptionType.SubCommand);
+    
+    private async Task DeleteWatcher(SocketSlashCommand commandArguments)
     {
         //TODO Maybe add some extra response where the user actually has to press a button to remove their command.
 
