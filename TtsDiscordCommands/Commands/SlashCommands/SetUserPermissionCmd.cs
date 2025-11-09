@@ -1,5 +1,6 @@
 using Discord;
 using Discord.WebSocket;
+using TtsDatabase.Database.DatabaseModels;
 using TtsDatabase.Services;
 using TtsDiscordCommands.Commands.Base;
 
@@ -17,7 +18,7 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSl
     public const string AddRoleOption = "add_role";
     public const string RemoveRoleOption = "remove_role";
 
-    public SetUserPermissionCmd(DbService dbService) : base(CommandId)
+    public SetUserPermissionCmd(DbService dbService) : base(CommandId, PermissionLevel.Admin)
     {
         _dbService = dbService;
     }
@@ -85,9 +86,6 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSl
 
     private async Task AddUser(SocketSlashCommand userArg)
     {
-        await GuildInsufficientPermAdmin(userArg, out var value);
-        if (!value) return;
-
         var data = userArg.Data.Options.FirstOrDefault();
         var userId = (SocketGuildUser)data.Options.ElementAt(0).Value;
         var isAdmin = (bool)data.Options.ElementAt(1).Value;
@@ -98,9 +96,6 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSl
 
     private async Task RemoveUser(SocketSlashCommand userArg)
     {
-        await GuildInsufficientPermAdmin(userArg, out var value);
-        if (!value) return;
-
         var data = userArg.Data.Options.FirstOrDefault();
         var userId = (SocketGuildUser)data.Options.First().Value;
         await _dbService.RemoveUser(userId.Id, userArg.GuildId ?? throw new NullReferenceException());
@@ -110,9 +105,6 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSl
 
     private async Task AddRole(SocketSlashCommand roleArg)
     {
-        await GuildInsufficientPermAdmin(roleArg, out var value);
-        if (!value) return;
-
         var data = roleArg.Data.Options.FirstOrDefault();
         var role = (SocketRole)data.Options.ElementAt(0).Value;
         var isAdmin = (bool)data.Options.ElementAt(1).Value;
@@ -123,9 +115,6 @@ public class SetUserPermissionCmd : BaseCommand<SlashCommandProperties, SocketSl
 
     private async Task RemoveRole(SocketSlashCommand roleArg)
     {
-        await GuildInsufficientPermAdmin(roleArg, out var value);
-        if (!value) return;
-
         var data = roleArg.Data.Options.FirstOrDefault();
         var role = (SocketRole)data.Options.First().Value;
         await _dbService.RemoveRole(role.Id, roleArg.GuildId ?? throw new NullReferenceException());

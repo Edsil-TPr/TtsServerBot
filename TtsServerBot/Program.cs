@@ -32,8 +32,9 @@ namespace TtsWatcherDiscordBot
             RegisterServices(collection);
             var provider = collection.BuildServiceProvider();
 
-            // var context = provider.GetService<TtsDbContext>();
-            // context.Database.EnsureCreated();
+            //var context = provider.GetService<TtsDbContext>();
+            //context.Database.EnsureDeleted();
+            //context.Database.EnsureCreated();
 
             var setting = provider.GetRequiredService<IOptions<ConfigSettings>>();
 

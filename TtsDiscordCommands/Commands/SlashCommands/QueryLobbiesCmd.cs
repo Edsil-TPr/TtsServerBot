@@ -9,7 +9,6 @@ namespace TtsDiscordCommands.Commands.SlashCommands;
 public class QueryLobbiesCmd : BaseCommand<SlashCommandProperties, SocketSlashCommand>
 {
     public const string CommandId = "query_tts_lobbies";
-
     //public const string ForceDataUpdate = "force_update";
 
     private readonly SteamService _steamService;
@@ -56,7 +55,7 @@ public class QueryLobbiesCmd : BaseCommand<SlashCommandProperties, SocketSlashCo
         // await commandArguments.RespondAsync("Test");
 
         //Telling the user that the command is aknowledged and worked on.
-        await commandArguments.DeferAsync(true);
+        await commandArguments.DeferAsync(true, new RequestOptions() { Timeout = 40000 });
         // await commandArguments.RespondAsync("Loading lobbies...");
         var lobbies = await _steamService.RequestMatchMakingLobbiesAsync(true);
 

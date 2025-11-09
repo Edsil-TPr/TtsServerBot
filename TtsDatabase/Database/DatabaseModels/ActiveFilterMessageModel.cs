@@ -14,6 +14,9 @@ public class ActiveFilterMessageModel
     [Required]
     public ulong ChatMessageId { get; set; }
     
+    
+    public bool IsPlayerCountMessage { get; set; }
+    
     //Navigation
     public ulong FilterId { get; set; }
     [ForeignKey(nameof(WatchFilterModel.Id))]

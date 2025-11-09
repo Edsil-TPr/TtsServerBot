@@ -74,7 +74,6 @@ public record TtsSteamLobbyData
                     ownerId = pair.Value;
                     break;
             }
-            
         }
 
         if (hostName.Contains("Rage"))

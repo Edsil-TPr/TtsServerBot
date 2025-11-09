@@ -23,9 +23,8 @@ public class WatchFilterModel
 
     //Searching for values:
     [Required]
-    [MaxLength(50)]
     public string SearchGameText { get; set; }
-    [MaxLength(50)]
+    [MaxLength(20)]
     public string SearchHostSteamId { get; set; }
     
     //Action
@@ -39,6 +38,11 @@ public class WatchFilterModel
     /// The Text message written into the discord text channel.
     /// </summary>
     public string Message { get; set; }
+    
+    /// <summary>
+    /// If the bot should keep track of the player count in a discord message after the original <see cref="Message"/>.
+    /// </summary>
+    public bool TrackingPlayerCount { get; set; }
     
     //Navigations
     public ulong GuildId { get; set; }

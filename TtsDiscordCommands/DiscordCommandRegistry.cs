@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TtsDiscordCommands.Commands.Base;
 using TtsDiscordCommands.Commands.SlashCommands;
+using TtsDiscordCommands.Commands.SlashCommands.OwnWatcherCommands;
 using TtsDiscordCommands.Manager;
 
 namespace TtsDiscordCommands
@@ -15,6 +16,10 @@ namespace TtsDiscordCommands
 
             serviceCollection.RegisterDiscordCommand<SetUserPermissionCmd>();
             serviceCollection.RegisterDiscordCommand<QueryLobbiesCmd>();
+            
+            serviceCollection.RegisterDiscordCommand<CreateOwnWatcherCmd>();
+            serviceCollection.RegisterDiscordCommand<DeleteOwnWatcherCmd>();
+            serviceCollection.RegisterDiscordCommand<EditOwnWatcherCmd>();
         }
 
         private static void RegisterDiscordCommand<TCommand>(this ServiceCollection serviceCollection) 

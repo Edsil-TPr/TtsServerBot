@@ -9,9 +9,12 @@ public abstract class BaseCommand<TCommand, TCommandArg> : IBaseCommand
     where TCommand : ApplicationCommandProperties
     where TCommandArg : SocketCommandBase
 {
-    protected BaseCommand(string commandName)
+    private readonly PermissionLevel _permissionRequired;
+
+    protected BaseCommand(string commandName, PermissionLevel permissionRequired = PermissionLevel.None)
     {
         DiscordCommandManager.RegisterBaseCommand(commandName, this);
+        _permissionRequired = permissionRequired;
     }
 
     public abstract TCommand GetCommand();
@@ -36,38 +39,29 @@ public abstract class BaseCommand<TCommand, TCommandArg> : IBaseCommand
     public virtual Task RunObjectCommand(object argument)
     {
         if (argument is TCommandArg arg)
-            return RunCommand(arg);
+        {
+            if (_permissionRequired == PermissionLevel.None)
+            {
+                return RunCommand(arg);
+            }
+
+            return RunCommandWithPermissionCheck(arg);
+        }
+
 
         throw new ArgumentException($"the given argument {argument} is not a {typeof(TCommandArg)}!");
     }
 
-    protected Task GuildInsufficientPermAdmin(SocketInteraction interaction, out bool hasPermission)
+    protected Task RunCommandWithPermissionCheck(TCommandArg argument)
     {
-        hasPermission = GuildCheckAdminPermission(interaction);
-        if (!hasPermission)
-        {
-            return interaction.RespondAsync($"Insufficient permissions!", ephemeral: true);
-        }
+        if (GuildCheckPermission(argument))
+            return RunCommand(argument);
 
-        return Task.CompletedTask;
+        return argument.RespondAsync($"Insufficient permissions!", ephemeral: true);
     }
 
-    protected Task GuildInsufficientPermBase(SocketInteraction interaction, out bool hasPermission)
-    {
-        hasPermission = GuildCheckAdminPermission(interaction);
-        if (hasPermission)
-        {
-            return interaction.RespondAsync($"Insufficient permissions!", ephemeral: true);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    protected bool GuildCheckAdminPermission(SocketInteraction interaction) =>
-        GuildManager.Instance.CheckGuildPermission(interaction, PermissionLevel.Admin);
-
-    protected bool GuildCheckBasePermission(SocketInteraction interaction) =>
-        GuildManager.Instance.CheckGuildPermission(interaction, PermissionLevel.EditOwn);
+    protected bool GuildCheckPermission(SocketInteraction interaction) =>
+        GuildManager.Instance.CheckGuildPermission(interaction, _permissionRequired);
 }
 
 public abstract class GlobalBaseCommand<TCommand, TCommandArg> : BaseCommand<TCommand, TCommandArg>

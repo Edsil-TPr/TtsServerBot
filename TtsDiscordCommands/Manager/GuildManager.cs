@@ -30,6 +30,7 @@ public class GuildManager
         if (guildUser.GuildPermissions.Administrator)
             return true;
         
+        //There is most likely a better way to handle permissions with discord roles ...
         var dbPermissions = _dbService.GetGuildPermissions(guild.Id);
 
         foreach (var perm in dbPermissions)
