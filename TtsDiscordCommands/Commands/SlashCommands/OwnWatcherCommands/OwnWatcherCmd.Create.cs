@@ -27,7 +27,7 @@ public partial class OwnWatcherCmd
         .AddOption(new SlashCommandOptionBuilder()
             .WithName(HosterSteamId)
             .WithDescription(
-                "The steam id hosting, otherwise tries reading your discord -> steam account connection.")
+                "The steam id hosting")
             .WithMinLength(17)
             .WithMaxLength(17)
             .WithRequired(true)
