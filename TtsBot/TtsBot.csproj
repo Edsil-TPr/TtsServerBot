@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <UserSecretsId>3f628690-dad2-484b-b4de-b2ec13a4629d</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Managers\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
+      <PackageReference Include="NetCord" Version="1.0.0-alpha.448" />
+      <PackageReference Include="NetCord.Hosting.Services" Version="1.0.0-alpha.448" />
+      <PackageReference Include="NetCord.Services" Version="1.0.0-alpha.448" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\BotCommands\BotCommands.csproj" />
+      <ProjectReference Include="..\SteamWatcher\SteamWatcher.csproj" />
+      <ProjectReference Include="..\TtsDatabase\TtsDatabase.csproj" />
+      <ProjectReference Include="..\TtsServerBot\TtsWatcherDiscordBot.csproj" />
+    </ItemGroup>
+
+</Project>

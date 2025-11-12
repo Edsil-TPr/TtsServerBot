@@ -8,8 +8,8 @@ using SteamWatcher;
 using SteamWatcher.Services;
 using SteamWatcher.SteamData;
 using TtsDatabase;
-using TtsDiscordCommands;
 using TtsWatcherDiscordBot.Manager;
+using TtsDiscordCommands;
 
 namespace TtsWatcherDiscordBot
 {

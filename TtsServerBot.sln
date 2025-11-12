@@ -16,6 +16,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.editorconfig = .editorconfig
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NetCord", "NetCord", "{BFD43C23-E0DD-4A81-B909-06D4283193AE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BotCommands", "BotCommands\BotCommands.csproj", "{6A7BF780-369A-43A0-AE0E-092D3F3720D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TtsBot", "TtsBot\TtsBot.csproj", "{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,8 +44,20 @@ Global
 		{B9B1FE88-6CBD-45E9-8DB7-34708B26CF7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B9B1FE88-6CBD-45E9-8DB7-34708B26CF7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B9B1FE88-6CBD-45E9-8DB7-34708B26CF7A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A7BF780-369A-43A0-AE0E-092D3F3720D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A7BF780-369A-43A0-AE0E-092D3F3720D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A7BF780-369A-43A0-AE0E-092D3F3720D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A7BF780-369A-43A0-AE0E-092D3F3720D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6A7BF780-369A-43A0-AE0E-092D3F3720D3} = {BFD43C23-E0DD-4A81-B909-06D4283193AE}
+		{DB2BA357-C286-4D88-96BB-87E0D5B2E6C6} = {BFD43C23-E0DD-4A81-B909-06D4283193AE}
 	EndGlobalSection
 EndGlobal
